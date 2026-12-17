@@ -1,0 +1,23 @@
+* { box-sizing: border-box; margin: 0; font-family: 'Segoe UI', sans-serif; }
+body { background: linear-gradient(135deg, #667eea, #764ba2); min-height: 100vh; padding: 20px; }
+nav { display: flex; justify-content: center; gap: 12px; margin-bottom: 30px; }
+nav a { color: #fff; text-decoration: none; padding: 8px 18px; border-radius: 20px; background: rgba(255,255,255,.2); }
+nav a.active { background: #fff; color: #5a4fcf; font-weight: 600; }
+.card { background: #fff; max-width: 480px; margin: auto; padding: 30px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+.wide { max-width: 950px; }
+h1 { text-align: center; color: #333; margin-bottom: 20px; }
+label { display: block; margin: 12px 0 4px; color: #555; font-size: 14px; }
+input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; }
+input:focus, select:focus { outline: 2px solid #667eea; border-color: transparent; }
+button { cursor: pointer; border: 0; border-radius: 8px; padding: 12px; font-size: 16px; color: #fff; background: #667eea; }
+button:hover { background: #5a4fcf; }
+form button { width: 100%; margin-top: 20px; }
+.msg { margin-top: 14px; text-align: center; font-weight: 600; }
+.ok { color: #1a9d4b; } .err { color: #d93025; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+th { background: #667eea; color: #fff; }
+.del { background: #e53935; padding: 6px 12px; font-size: 14px; }
+.top { display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.top input { max-width: 260px; }

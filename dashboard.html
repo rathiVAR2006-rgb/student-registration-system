@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .edit { background: #fb8c00; padding: 6px 12px; font-size: 14px; margin-right: 6px; }
+    .count { color: #fff; background: #667eea; padding: 6px 14px; border-radius: 20px; font-size: 14px; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); align-items: center; justify-content: center; padding: 20px; }
+    .modal.show { display: flex; }
+    .modal .card { margin: 0; width: 100%; }
+    .row-btns { display: flex; gap: 10px; }
+    .gray { background: #888; }
+    .empty { text-align: center; color: #777; padding: 20px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">Register</a>
+    <a href="dashboard.html" class="active">Dashboard</a>
+  </nav>
+
+  <div class="card wide">
+    <h1>Student Dashboard</h1>
+    <div class="top">
+      <input id="search" placeholder="Search by name, email, department...">
+      <span class="count" id="count">Total: 0</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Student Name</th><th>Email</th><th>Phone</th><th>Department</th><th>College</th><th>Action</th></tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="card">
+      <h1>Edit Student</h1>
+      <form id="editForm">
+        <label>Student Name</label><input id="eName" required>
+        <label>Email</label><input id="eEmail" type="email" required>
+        <label>Phone Number</label><input id="ePhone" required>
+        <label>Department</label>
+        <select id="eDept" required>
+          <option>CSE</option><option>IT</option><option>ECE</option>
+          <option>EEE</option><option>MECH</option><option>CIVIL</option>
+        </select>
+        <label>College Name</label><input id="eCollege" required>
+        <div class="row-btns">
+          <button type="submit">Save</button>
+          <button type="button" class="gray" id="cancel">Cancel</button>
+        </div>
+      </form>
+      <p id="eMsg" class="msg"></p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script>
+    let students = [];
+    let editId = null;
+    const tbody = document.getElementById("tbody");
+
+    function esc(s) {
+      const d = document.createElement("div");
+      d.textContent = s ?? "";
+      return d.innerHTML;
+    }
+
+    async function load() {
+      const { data, error } = await db.from("students").select("*").order("created_at", { ascending: false });
+      if (error) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty err">Error: ${esc(error.message)}</td></tr>`;
+        return;
+      }
+      students = data;
+      render();
+    }
+
+    function render() {
+      const q = document.getElementById("search").value.toLowerCase().trim();
+      const list = students.filter(s =>
+        [s.name, s.email, s.phone, s.department, s.college].join(" ").toLowerCase().includes(q)
+      );
+      document.getElementById("count").textContent = "Total: " + students.length;
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">No students found</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(s => `
+        <tr>
+          <td>${esc(s.name)}</td>
+          <td><a href="mailto:${esc(s.email)}">${esc(s.email)}</a></td>
+          <td>${esc(s.phone)}</td>
+          <td>${esc(s.department)}</td>
+          <td>${esc(s.college)}</td>
+          <td>
+            <button class="edit" onclick="openEdit(${s.id})">Edit</button>
+            <button class="del" onclick="removeStudent(${s.id})">Delete</button>
+          </td>
+        </tr>`).join("");
+    }
+
+    async function removeStudent(id) {
+      if (!confirm("Delete this student?")) return;
+      const { error } = await db.from("students").delete().eq("id", id);
+      if (error) { alert("Error: " + error.message); return; }
+      load();
+    }
+
+    function openEdit(id) {
+      const s = students.find(x => x.id === id);
+      editId = id;
+      document.getElementById("eName").value = s.name;
+      document.getElementById("eEmail").value = s.email;
+      document.getElementById("ePhone").value = s.phone;
+      document.getElementById("eDept").value = s.department;
+      document.getElementById("eCollege").value = s.college;
+      document.getElementById("eMsg").textContent = "";
+      document.getElementById("modal").classList.add("show");
+    }
+
+    document.getElementById("cancel").onclick = () =>
+      document.getElementById("modal").classList.remove("show");
+
+    document.getElementById("editForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const phone = document.getElementById("ePhone").value.trim();
+      const eMsg = document.getElementById("eMsg");
+      if (!/^\d{10}$/.test(phone)) {
+        eMsg.className = "msg err";
+        eMsg.textContent = "Phone must be exactly 10 digits.";
+        return;
+      }
+      const { error } = await db.from("students").update({
+        name: document.getElementById("eName").value.trim(),
+        email: document.getElementById("eEmail").value.trim(),
+        phone: phone,
+        department: document.getElementById("eDept").value,
+        college: document.getElementById("eCollege").value.trim()
+      }).eq("id", editId);
+      if (error) {
+        eMsg.className = "msg err";
+        eMsg.textContent = "Error: " + error.message;
+        return;
+      }
+      document.getElementById("modal").classList.remove("show");
+      load();
+    });
+
+    document.getElementById("search").addEventListener("input", render);
+    load();
+  </script>
+</body>
+</html>
